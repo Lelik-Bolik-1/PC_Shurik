@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Коплю на комп</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --border: #2a2a2a;
+    --accent: #e8ff00;
+    --text: #f0f0f0;
+    --muted: #555;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  .header-label {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .header-title {
+    font-family: var(--font-display);
+    font-size: clamp(38px, 9vw, 76px);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+
+  .header-title span { color: var(--accent); }
+
+  .card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 40px;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 32px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: clamp(30px, 6vw, 50px);
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .stat-value.accent { color: var(--accent); }
+
+  .stat-value sup {
+    font-family: var(--font-mono);
+    font-size: 0.32em;
+    vertical-align: top;
+    margin-top: 0.25em;
+    color: var(--muted);
+  }
+
+  .bar-track {
+    height: 5px;
+    background: var(--border);
+    position: relative;
+    margin-bottom: 10px;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+  }
+
+  .bar-fill::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: -5px;
+    width: 2px;
+    height: 15px;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .bar-markers {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .bar-percent {
+    font-family: var(--font-display);
+    font-size: clamp(64px, 14vw, 108px);
+    line-height: 1;
+    color: var(--text);
+    margin-top: 36px;
+    text-align: right;
+  }
+
+  .bar-percent small {
+    font-size: 0.38em;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    letter-spacing: 0.1em;
+  }
+
+  .remain-line {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .remain-line strong {
+    color: var(--text);
+    font-size: 12px;
+  }
+
+  /* ── QR BLOCK ── */
+  .qr-block {
+    margin-top: 36px;
+    border: 1px solid var(--border);
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .qr-img {
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    background: #fff;
+    padding: 6px;
+  }
+
+  .qr-img img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+  }
+
+  .qr-text {
+    flex: 1;
+  }
+
+  .qr-label {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .qr-action {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 4vw, 28px);
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .qr-link {
+    display: inline-block;
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+
+  .qr-link:hover {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .footer {
+    margin-top: 32px;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #333;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 24px 18px; }
+    .header { margin-bottom: 36px; }
+    .stats-row { flex-direction: column; gap: 20px; }
+    .bar-percent { text-align: left; }
+    .remain-line { justify-content: flex-start; }
+    .qr-block { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .qr-img { width: 120px; height: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-label">вишлист · день рождения</div>
+  <div class="header-title">Коплю на<br><span>новый комп</span></div>
+</header>
+
+<div class="card">
+  <div class="stats-row">
+    <div>
+      <div class="stat-label">Накоплено</div>
+      <div class="stat-value accent" id="val-current">…<sup>₽</sup></div>
+    </div>
+    <div style="text-align:right">
+      <div class="stat-label">Цель</div>
+      <div class="stat-value">140 000<sup>₽</sup></div>
+    </div>
+  </div>
+
+  <div class="bar-track">
+    <div class="bar-fill" id="bar-fill"></div>
+  </div>
+  <div class="bar-markers">
+    <span>0</span>
+    <span>35 000</span>
+    <span>70 000</span>
+    <span>105 000</span>
+    <span>140 000</span>
+  </div>
+
+  <div class="bar-percent" id="val-pct">…<small>%</small></div>
+  <div class="remain-line">осталось&nbsp;<strong id="val-remain">…</strong></div>
+
+  <div class="qr-block">
+    <div class="qr-img">
+      <img src="qr.jpg" alt="QR для перевода">
+    </div>
+    <div class="qr-text">
+      <div class="qr-label">Перевод через Т-Банк</div>
+      <div class="qr-action">Скинуть<br>на комп</div>
+      <a class="qr-link" href="https://tbank.ru/cf/7eHZkfg1tSO" target="_blank">↗ Открыть ссылку</a>
+    </div>
+  </div>
+</div>
+
+<div class="footer">обновляется автоматически</div>
+
+<script>
+  const GOAL    = 140000;
+  const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR3PYX1-EB6jceQrIcxt9kygjrxxmIUqzYj-37UFdkXFRZN8I5sXOhhNcnrH7-y2sLMMHb947AJyXOX/pub?gid=0&single=true&output=csv';
+
+  function fmt(n) {
+    return Math.round(n).toLocaleString('ru-RU');
+  }
+
+  function render(amount) {
+    const pct    = Math.min(100, (amount / GOAL) * 100);
+    const remain = Math.max(0, GOAL - amount);
+
+    document.getElementById('val-current').innerHTML  = fmt(amount) + '<sup>₽</sup>';
+    document.getElementById('val-pct').innerHTML      = Math.round(pct) + '<small>%</small>';
+    document.getElementById('val-remain').textContent = fmt(remain) + ' ₽';
+
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        document.getElementById('bar-fill').style.width = pct + '%';
+      }, 80);
+    });
+  }
+
+  async function load() {
+    try {
+      const proxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(CSV_URL);
+      const res   = await fetch(proxy);
+      const text  = await res.text();
+      const cell  = text.split('\n')[0].split(',')[0].trim().replace(/"/g, '');
+      const amount = parseFloat(cell.replace(/\s/g, '').replace(',', '.'));
+      render(isNaN(amount) ? 0 : amount);
+    } catch (e) {
+      render(0);
+    }
+  }
+
+  load();
+  setInterval(load, 5 * 60 * 1000);
+</script>
+</body>
+</html>
