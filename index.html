@@ -33,7 +33,6 @@
     justify-content: center;
     min-height: 100vh;
     padding: 40px 20px;
-    gap: 0;
   }
 
   .header {
@@ -166,7 +165,6 @@
     font-size: 12px;
   }
 
-  /* ── QR BLOCK ── */
   .qr-block {
     margin-top: 36px;
     border: 1px solid var(--border);
@@ -191,9 +189,7 @@
     object-fit: contain;
   }
 
-  .qr-text {
-    flex: 1;
-  }
+  .qr-text { flex: 1; }
 
   .qr-label {
     font-size: 9px;
@@ -225,10 +221,7 @@
     transition: all 0.15s;
   }
 
-  .qr-link:hover {
-    background: var(--accent);
-    color: #000;
-  }
+  .qr-link:hover { background: var(--accent); color: #000; }
 
   .footer {
     margin-top: 32px;
@@ -298,8 +291,8 @@
 <div class="footer">обновляется автоматически</div>
 
 <script>
-  const GOAL    = 140000;
-  const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR3PYX1-EB6jceQrIcxt9kygjrxxmIUqzYj-37UFdkXFRZN8I5sXOhhNcnrH7-y2sLMMHb947AJyXOX/pub?gid=0&single=true&output=csv';
+  const GOAL       = 140000;
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwvpsS1Vnm_ScXDT8wE5kh3p9Q8d_aFdETjjw10XA7WVQGW6ZmGfVtWLpsQUVdMosJk/exec';
 
   function fmt(n) {
     return Math.round(n).toLocaleString('ru-RU');
@@ -308,11 +301,9 @@
   function render(amount) {
     const pct    = Math.min(100, (amount / GOAL) * 100);
     const remain = Math.max(0, GOAL - amount);
-
     document.getElementById('val-current').innerHTML  = fmt(amount) + '<sup>₽</sup>';
     document.getElementById('val-pct').innerHTML      = Math.round(pct) + '<small>%</small>';
     document.getElementById('val-remain').textContent = fmt(remain) + ' ₽';
-
     requestAnimationFrame(() => {
       setTimeout(() => {
         document.getElementById('bar-fill').style.width = pct + '%';
@@ -322,11 +313,9 @@
 
   async function load() {
     try {
-      const proxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(CSV_URL);
-      const res   = await fetch(proxy);
-      const text  = await res.text();
-      const cell  = text.split('\n')[0].split(',')[0].trim().replace(/"/g, '');
-      const amount = parseFloat(cell.replace(/\s/g, '').replace(',', '.'));
+      const res  = await fetch(SCRIPT_URL);
+      const data = await res.json();
+      const amount = parseFloat(data.amount);
       render(isNaN(amount) ? 0 : amount);
     } catch (e) {
       render(0);
